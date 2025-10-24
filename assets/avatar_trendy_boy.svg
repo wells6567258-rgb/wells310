@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7dd3fc"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="capGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f97316"/>
+      <stop offset="1" stop-color="#fb7185"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+  <!-- 背景圆 -->
+  <circle cx="100" cy="100" r="90" fill="url(#bgGrad)"/>
+
+  <!-- 潮玩帽子 -->
+  <g filter="url(#shadow)">
+    <path d="M35 75c20-22 110-22 130 0-12 8-28 12-48 12H83c-20 0-36-4-48-12z" fill="url(#capGrad)"/>
+    <rect x="65" y="72" width="70" height="18" rx="9" fill="#1f2937"/>
+    <circle cx="78" cy="81" r="6" fill="#fff"/>
+  </g>
+
+  <!-- 脸部 -->
+  <g>
+    <path d="M60 85c0 30 20 50 40 50s40-20 40-50c0-20-18-30-40-30s-40 10-40 30z" fill="#fde68a"/>
+    <!-- 发型（两侧渐变） -->
+    <path d="M60 85c6-18 22-26 40-26s34 8 40 26c-6-8-16-12-28-14-10-2-14-2-12-8-8 4-18 6-30 8-6 2-8 6-10 14z" fill="#1f2937"/>
+  </g>
+
+  <!-- 眉毛 -->
+  <rect x="82" y="95" width="12" height="3" rx="2" fill="#111827"/>
+  <rect x="106" y="95" width="12" height="3" rx="2" fill="#111827"/>
+
+  <!-- 眼睛（潮玩闪亮） -->
+  <g>
+    <circle cx="88" cy="105" r="7" fill="#111827"/>
+    <circle cx="112" cy="105" r="7" fill="#111827"/>
+    <circle cx="85" cy="102" r="2" fill="#fff"/>
+    <circle cx="109" cy="102" r="2" fill="#fff"/>
+  </g>
+
+  <!-- 鼻子 -->
+  <path d="M100 110c2 6-2 6-4 0" stroke="#ef4444" stroke-width="2" fill="none"/>
+
+  <!-- 嘴巴（可爱微笑） -->
+  <path d="M86 124c8 8 20 8 28 0" stroke="#ef4444" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+  <!-- 腮红 -->
+  <circle cx="76" cy="118" r="6" fill="#fb7185" opacity="0.4"/>
+  <circle cx="124" cy="118" r="6" fill="#fb7185" opacity="0.4"/>
+
+  <!-- 衣服（潮玩运动服） -->
+  <path d="M70 150c0 0 18 12 30 12s30-12 30-12c0 12-16 24-30 24s-30-12-30-24z" fill="#38bdf8"/>
+  <rect x="94" y="150" width="12" height="20" rx="6" fill="#fff"/>
+
+  <!-- 装饰闪光 -->
+  <g opacity="0.8">
+    <circle cx="40" cy="60" r="3" fill="#fff"/>
+    <circle cx="160" cy="140" r="2" fill="#fff"/>
+    <circle cx="150" cy="50" r="2" fill="#fff"/>
+  </g>
+</svg>

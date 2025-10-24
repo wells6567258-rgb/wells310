@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数学练习</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+    .toolbar { display:flex; gap:8px; align-items:center; }
+    .btn { padding:10px 16px; border-radius:999px; cursor:pointer; user-select:none; box-shadow: 0 8px 20px rgba(0,0,0,0.15); transition: transform .2s ease; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: linear-gradient(145deg, #4299e1, #3182ce); color:#fff; border:none; }
+    .btn-secondary { background: linear-gradient(145deg, #22c55e, #16a34a); color:#fff; border:none; }
+    .btn-daily { background: linear-gradient(145deg, #f59e0b, #d97706); color:#fff; border:none; }
+    .btn-outline { border:2px solid #e5e7eb; color:#374151; background:#fff; }
+    .btn-danger { background: linear-gradient(145deg, #ef4444, #dc2626); color:#fff; }
+    .panel { border-radius:24px; padding:16px; background: rgba(255,255,255,0.95); backdrop-filter: blur(16px); box-shadow: 0 20px 60px rgba(0,0,0,0.12); }
+    .problem { font-size:28px; color:#111827; font-weight:800; text-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .answer-input { font-size:20px; padding:10px 14px; border:2px solid #e5e7eb; border-radius:14px; width:240px; }
+    #toast { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color:#fff; padding:8px 14px; border-radius:999px; display:none; box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+  </style>
+</head>
+<body class="p-4">
+  <header class="flex items-center justify-between mb-4">
+    <div class="text-xl font-bold">数学练习</div>
+    <div class="toolbar">
+      <button id="btn-home" class="btn btn-outline">主页</button>
+      <button id="btn-back" class="btn btn-outline">返回上一页</button>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 py-4 grid gap-4">
+    <section class="md:col-span-2 panel">
+      <div class="mb-4 flex flex-wrap items-center gap-4">
+        <!-- 模式选择按钮 -->
+        <div class="flex gap-3">
+          <button id="mode-arith" class="btn btn-primary">算数题</button>
+          <button id="mode-word" class="btn btn-secondary">应用题</button>
+          <button id="mode-daily" class="btn btn-daily">数学打卡</button>
+        </div>
+        <!-- 年级选择 -->
+        <div class="flex items-center gap-2">
+          <label class="text-white/90">年级：</label>
+          <select id="grade" class="answer-input" style="width:140px">
+            <option value="3">三年级</option>
+            <option value="4">四年级</option>
+            <option value="5">五年级</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel mb-3">
+        <div id="problem" class="problem"></div>
+      </div>
+
+      <div class="mb-3 flex items-center gap-3">
+        <input id="answer" type="number" class="answer-input" placeholder="请输入答案" />
+        <button id="btn-submit" class="btn btn-primary">提交答案</button>
+        <button id="btn-hint" class="btn btn-secondary">提示</button>
+        <button id="btn-prev" class="btn btn-outline">上一题</button>
+        <button id="btn-next" class="btn btn-outline">下一题</button>
+      </div>
+
+      <!-- 草稿区 -->
+      <section class="panel mb-3" style="position:relative">
+        <div class="flex items-center justify-between mb-2">
+          <div class="text-sm text-gray-700">草稿区（支持鼠标/触控手写）</div>
+          <div class="flex items-center gap-2">
+            <label class="text-sm text-gray-600">粗细</label>
+            <input id="pad-size" type="range" min="2" max="16" value="6" />
+            <label class="text-sm text-gray-600 ml-2">颜色</label>
+            <input id="pad-color" type="color" value="#111827" />
+            <button id="pad-clear" class="btn btn-outline">清空</button>
+          </div>
+        </div>
+        <canvas id="pad" style="background:#fff; border:1px solid #e5e7eb; border-radius:8px; width:100%; height:300px"></canvas>
+        <!-- 草稿右下：答案手写 + 提交 -->
+        <div style="position:absolute; right:12px; bottom:12px; display:flex; align-items:center; gap:8px;">
+          <canvas id="pad-ans" width="180" height="60" style="background:#fff; border:1px solid #e5e7eb; border-radius:6px"></canvas>
+          <button id="pad-ans-clear" class="btn btn-outline" style="padding:8px 12px">清空答案框</button>
+        </div>
+      </section>
+
+      <!-- 统计（移动到右上角） -->
+      <section id="stats-float" class="panel" style="position:fixed; right:20px; top:20px; z-index:50; width:260px">
+        <div class="font-bold mb-2">统计</div>
+        <div class="text-sm text-gray-700">题型：<span id="label-mode">算数练习</span></div>
+        <div class="text-sm text-gray-700">年级：<span id="label-grade">三年级</span></div>
+        <div class="mt-2 text-sm text-gray-700">当前题号：<span id="idx">1</span> / <span id="total">1000</span></div>
+        <div class="mt-2 text-sm text-gray-700">正确数：<span id="correct">0</span></div>
+        <div class="mt-2 text-sm text-gray-700">正确率：<span id="accuracy">0%</span></div>
+        <div class="mt-2 text-sm text-gray-700">今日打卡：<span id="daily-status">未开始</span></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+
+  <script src="js/math.js"></script>
+</body>
+</html>

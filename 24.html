@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>24点游戏</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    
+    .card {
+      width: 120px;
+      height: 160px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #ffffff 0%, #f8f9ff 100%);
+      box-shadow: 
+        0 10px 30px rgba(0,0,0,0.2),
+        0 6px 20px rgba(0,0,0,0.1),
+        inset 0 1px 0 rgba(255,255,255,0.8);
+      border: 3px solid #e2e8f0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+      overflow: hidden;
+    }
+    
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.3), transparent);
+      transform: rotate(45deg);
+      transition: all 0.6s ease;
+      opacity: 0;
+    }
+    
+    .card:hover::before {
+      opacity: 1;
+      animation: shimmer 1.5s ease-in-out;
+    }
+    
+    @keyframes shimmer {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+      100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    }
+    
+    .card:hover { 
+      transform: translateY(-8px) rotateX(5deg) scale(1.05);
+      box-shadow: 
+        0 20px 40px rgba(0,0,0,0.3),
+        0 10px 30px rgba(0,0,0,0.15);
+      border-color: #4299e1;
+    }
+    
+    .card:active {
+      transform: translateY(-4px) scale(1.02);
+      transition: all 0.1s ease;
+    }
+    
+    .card .corner {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+      opacity: 0.8;
+    }
+    
+    .card .corner.bottom {
+      top: auto;
+      left: auto;
+      right: 10px;
+      bottom: 8px;
+      transform: rotate(180deg);
+    }
+    
+    .card .center {
+      font-size: 48px;
+      font-weight: 900;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      position: relative;
+      z-index: 2;
+    }
+    
+    .card.red { 
+      color: #e53e3e;
+      border-color: #fed7d7;
+    }
+    
+    .card.red:hover {
+      border-color: #e53e3e;
+      box-shadow: 
+        0 20px 40px rgba(229, 62, 62, 0.3),
+        0 10px 30px rgba(229, 62, 62, 0.15);
+    }
+    
+    .card.black { 
+      color: #2d3748;
+      border-color: #e2e8f0;
+    }
+    
+    .card.black:hover {
+      border-color: #4a5568;
+      box-shadow: 
+        0 20px 40px rgba(45, 55, 72, 0.3),
+        0 10px 30px rgba(45, 55, 72, 0.15);
+    }
+    
+    .card.used { 
+      opacity: 0.4; 
+      pointer-events: none;
+      transform: scale(0.95) rotateZ(-5deg);
+      filter: grayscale(0.7) blur(1px);
+      transition: all 0.5s ease;
+    }
+    
+    .card-enter {
+      animation: cardEnter 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    
+    @keyframes cardEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(50px) rotateY(90deg) scale(0.8);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) rotateY(0deg) scale(1);
+      }
+    }
+    
+    .game-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+    }
+    
+    .op-button {
+      background: linear-gradient(145deg, #4299e1, #3182ce);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 20px;
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(66, 153, 225, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .op-button::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255,255,255,0.3);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: all 0.3s ease;
+    }
+    
+    .op-button:hover::before {
+      width: 100px;
+      height: 100px;
+    }
+    
+    .op-button:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 8px 25px rgba(66, 153, 225, 0.6);
+    }
+    
+    .op-button:active {
+      transform: translateY(0) scale(1.02);
+    }
+    
+    .control-button {
+      background: linear-gradient(145deg, #ed8936, #dd6b20);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(237, 137, 54, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .control-button::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255,255,255,0.3);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: all 0.3s ease;
+    }
+    
+    .control-button:hover::before {
+      width: 100px;
+      height: 100px;
+    }
+    
+    .control-button:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 8px 25px rgba(237, 137, 54, 0.6);
+    }
+    
+    .action-button {
+      border-radius: 50px;
+      padding: 14px 28px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border: none;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .action-button::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: all 0.4s ease;
+    }
+    
+    .action-button:hover::before {
+      width: 200px;
+      height: 200px;
+    }
+    
+    .btn-submit {
+      background: linear-gradient(145deg, #48bb78, #38a169);
+      color: white;
+      box-shadow: 0 6px 20px rgba(72, 187, 120, 0.4);
+    }
+    
+    .btn-submit:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 10px 30px rgba(72, 187, 120, 0.6);
+    }
+    
+    .btn-next {
+      background: linear-gradient(145deg, #9f7aea, #805ad5);
+      color: white;
+      box-shadow: 0 6px 20px rgba(159, 122, 234, 0.4);
+    }
+    
+    .btn-next:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 10px 30px rgba(159, 122, 234, 0.6);
+    }
+    
+    .btn-prev {
+      background: linear-gradient(145deg, #a0aec0, #718096);
+      color: white;
+      box-shadow: 0 6px 20px rgba(160, 174, 192, 0.4);
+    }
+    
+    .btn-prev:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 10px 30px rgba(160, 174, 192, 0.6);
+    }
+    
+    .expr-display {
+      background: linear-gradient(145deg, #f7fafc, #edf2f7);
+      border: 3px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 20px;
+      font-family: 'Courier New', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #2d3748;
+      text-align: center;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 4px 8px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+    }
+    
+    .expr-display:hover {
+      border-color: #cbd5e0;
+      box-shadow: inset 0 4px 8px rgba(0,0,0,0.15);
+    }
+    
+    .stats-panel {
+      background: linear-gradient(145deg, #bee3f8, #90cdf4);
+      border-radius: 20px;
+      padding: 20px;
+      color: #1a365d;
+      box-shadow: 0 8px 25px rgba(144, 205, 244, 0.3);
+      transition: all 0.3s ease;
+    }
+    
+    .stats-panel:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 35px rgba(144, 205, 244, 0.4);
+    }
+    
+    .rules-panel {
+      background: linear-gradient(145deg, #c6f6d5, #9ae6b4);
+      border-radius: 20px;
+      padding: 20px;
+      color: #1a202c;
+      box-shadow: 0 8px 25px rgba(154, 230, 180, 0.3);
+      transition: all 0.3s ease;
+    }
+    
+    .rules-panel:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 35px rgba(154, 230, 180, 0.4);
+    }
+    
+    .mode-card {
+      background: linear-gradient(145deg, #ffffff, #f8f9ff);
+      border: 3px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 24px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .mode-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(66, 153, 225, 0.1), transparent);
+      transform: rotate(45deg);
+      transition: all 0.6s ease;
+      opacity: 0;
+    }
+    
+    .mode-card:hover::before {
+      opacity: 1;
+      animation: shimmer 1.5s ease-in-out;
+    }
+    
+    .mode-card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+      border-color: #4299e1;
+    }
+    
+    .floating-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    
+    .pulse-animation {
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    
+    .bounce-in {
+      animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+    
+    @keyframes bounceIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.3) rotate(-10deg);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.1) rotate(5deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="bg-white/90 backdrop-blur-md shadow-lg">
+    <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center floating-animation">
+          <i class="fa fa-calculator text-white text-lg"></i>
+        </div>
+        <h1 class="font-bold text-2xl text-gray-800">🎯 24点游戏</h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="btn-home" class="px-4 py-2 rounded-full bg-blue-500 text-white hover:bg-blue-600 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105">
+          <i class="fa fa-home mr-2"></i>主页
+        </button>
+        <button id="btn-back" class="px-4 py-2 rounded-full border-2 border-gray-300 text-gray-700 hover:bg-gray-50 transition-all duration-300 hover:scale-105">
+          <i class="fa fa-arrow-left mr-2"></i>返回
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-6 py-8">
+    <!-- 提示气泡 -->
+    <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-purple-600 to-blue-600 text-white px-6 py-3 rounded-full shadow-2xl hidden z-50 font-semibold bounce-in"></div>
+    
+    <!-- 模式选择 -->
+    <section id="mode-select" class="game-container p-8 mb-8">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">🎮 选择游戏模式</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div id="free-mode" class="mode-card border-green-300 hover:border-green-400">
+          <div class="text-center">
+            <div class="text-4xl mb-3 floating-animation">🎯</div>
+            <div class="font-bold text-green-700 text-xl mb-2">自由模式</div>
+            <div class="text-gray-600">不限时间，自由出题与作答</div>
+          </div>
+        </div>
+        <div id="comp-mode" class="mode-card border-yellow-300 hover:border-yellow-400">
+          <div class="text-center">
+            <div class="text-4xl mb-3 pulse-animation">⚡</div>
+            <div class="font-bold text-yellow-700 text-xl mb-2">竞赛模式</div>
+            <div class="text-gray-600">60秒计时，正确加分，自动出下一题</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 游戏面板 -->
+    <section id="game-panel" class="game-container p-8 hidden">
+      <div class="flex flex-col lg:flex-row gap-8">
+        <!-- 左侧：卡牌与操作 -->
+        <div class="flex-1">
+          <h3 class="font-bold text-gray-800 mb-4 text-xl flex items-center">
+            🃏 <span class="ml-2">题目卡牌</span>
+          </h3>
+          <div id="cards" class="flex gap-4 mb-6 justify-center lg:justify-start flex-wrap"></div>
+          
+          <h3 class="font-bold text-gray-800 mb-4 text-xl flex items-center">
+            🔧 <span class="ml-2">构建表达式</span>
+          </h3>
+          <div class="flex flex-wrap gap-3 mb-6 justify-center lg:justify-start">
+            <button data-op="+" class="op-button">+</button>
+            <button data-op="-" class="op-button">−</button>
+            <button data-op="*" class="op-button">×</button>
+            <button data-op="/" class="op-button">÷</button>
+            <button data-op="(" class="control-button">(</button>
+            <button data-op=")" class="control-button">)</button>
+            <button id="btn-undo" class="control-button">↶ 撤销</button>
+            <button id="btn-clear" class="control-button">🗑️ 清空</button>
+          </div>
+
+          <div class="mb-6">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-lg font-semibold text-gray-700">📝 当前表达式</h4>
+              <button id="btn-hint" class="px-4 py-2 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-white hover:from-amber-500 hover:to-orange-600 transition-all duration-300 shadow-lg hover:scale-105">
+                💡 提示
+              </button>
+            </div>
+            <div id="expr" class="expr-display">点击卡牌和运算符开始构建表达式...</div>
+          </div>
+
+          <div class="flex flex-wrap gap-4 justify-center lg:justify-start">
+            <button id="btn-submit" class="action-button btn-submit">
+              ✅ 提交答案
+            </button>
+            <button id="btn-prev" class="action-button btn-prev">
+              ⬅️ 上一题
+            </button>
+            <button id="btn-next" class="action-button btn-next">
+              ➡️ 下一题
+            </button>
+          </div>
+        </div>
+
+        <!-- 右侧：状态与规则 -->
+        <div class="w-full lg:w-80 space-y-6">
+          <div id="comp-box" class="hidden bg-gradient-to-br from-yellow-100 to-orange-100 border-3 border-yellow-300 rounded-2xl p-6">
+            <div class="flex justify-between items-center mb-4">
+              <div class="text-yellow-800 font-bold text-lg">⚡ 竞赛模式</div>
+              <div id="timer" class="font-mono text-2xl text-yellow-800 font-bold pulse-animation">60s</div>
+            </div>
+            <div class="mb-4 text-gray-700">得分：<span id="score" class="font-bold text-xl text-yellow-800">0</span></div>
+            
+            <div class="mb-4 flex items-center gap-3">
+              <label class="text-gray-700 font-medium">时长</label>
+              <input id="duration" type="range" min="10" max="60" step="5" value="60" class="flex-1 accent-yellow-500">
+              <span id="duration-label" class="text-yellow-800 font-bold">60s</span>
+            </div>
+            
+            <div class="flex items-center gap-3">
+              <span class="text-3xl">⏳</span>
+              <div class="flex-1 h-4 bg-yellow-200 rounded-full overflow-hidden">
+                <div id="time-progress" class="h-4 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full transition-all duration-1000" style="width: 100%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-panel">
+            <div class="font-bold text-lg mb-4 flex items-center">
+              📊 <span class="ml-2">统计数据</span>
+            </div>
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between">
+                <span>答题次数：</span>
+                <span id="stat-attempts" class="font-bold">0</span>
+              </div>
+              <div class="flex justify-between">
+                <span>答对次数：</span>
+                <span id="stat-correct" class="font-bold">0</span>
+              </div>
+              <div class="flex justify-between">
+                <span>正确率：</span>
+                <span id="stat-accuracy" class="font-bold">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rules-panel">
+            <div class="font-bold text-lg mb-4 flex items-center">
+              📋 <span class="ml-2">游戏规则</span>
+            </div>
+            <ul class="text-sm space-y-2">
+              <li>🎯 随机生成 4 张牌，用加减乘除组成 24</li>
+              <li>🃏 A=1；J=10，Q=10，K=10（显示为牌面）</li>
+              <li>🔄 每张牌只能使用一次，可使用括号</li>
+              <li>💡 提示将给出一种正确解法</li>
+            </ul>
+          </div>
+
+          <div class="bg-gradient-to-br from-gray-50 to-gray-100 border-2 border-gray-200 rounded-2xl p-6 hover:shadow-lg transition-all duration-300">
+            <div class="font-bold text-gray-800 mb-3 flex items-center">
+              📝 <span class="ml-2">题目说明</span>
+            </div>
+            <div id="desc" class="text-gray-600 text-sm"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/twentyfour.js"></script>
+</body>
+</html>

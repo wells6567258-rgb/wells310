@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>汪琪凯的打卡日志</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        // 配置Tailwind自定义主题
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4A90E2',
+                        secondary: '#F5A623',
+                        success: '#7ED321',
+                        math: '#FF6B6B',
+                        chinese: '#4ECDC4',
+                        english: '#96CEB4',
+                        game24: '#FFEEAD'
+                    },
+                    fontFamily: {
+                        nunito: ['Nunito', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .character-shadow {
+                filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.2));
+            }
+            .card-hover {
+                transition: all 0.3s ease;
+            }
+            .card-hover:hover {
+                transform: translateY(-5px);
+            }
+            .level-up {
+                animation: levelUp 0.5s ease-in-out;
+            }
+            @keyframes levelUp {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.2); }
+                100% { transform: scale(1); }
+            }
+            .bounce-in {
+                animation: bounceIn 0.6s ease-out;
+            }
+            @keyframes bounceIn {
+                0% { transform: scale(0); opacity: 0; }
+                60% { transform: scale(1.1); }
+                100% { transform: scale(1); opacity: 1; }
+            }
+            .shine {
+                position: relative;
+                overflow: hidden;
+            }
+            .shine::after {
+                content: '';
+                position: absolute;
+                top: -50%;
+                left: -50%;
+                width: 200%;
+                height: 200%;
+                background: linear-gradient(
+                    to right,
+                    rgba(255, 255, 255, 0) 0%,
+                    rgba(255, 255, 255, 0.3) 50%,
+                    rgba(255, 255, 255, 0) 100%
+                );
+                transform: rotate(30deg);
+                animation: shine 3s infinite;
+            }
+            @keyframes shine {
+                0% { transform: translateX(-100%) rotate(30deg); }
+                100% { transform: translateX(100%) rotate(30deg); }
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="font-nunito bg-gradient-to-b from-blue-50 to-white min-h-screen">
+    <!-- 顶部导航 -->
+    <header class="bg-primary text-white shadow-md">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-[clamp(1.5rem,3vw,2.2rem)] font-bold flex items-center">
+                <i class="fa fa-book mr-2"></i>汪琪凯的打卡日志
+            </h1>
+            <div class="flex items-center gap-3">
+                <div class="hidden md:flex items-center bg-white/20 rounded-full px-3 py-1">
+                    <i class="fa fa-star text-yellow-300 mr-1"></i>
+                    <span id="stars-count">24</span>
+                </div>
+                <button id="settings-btn" class="p-2 rounded-full hover:bg-white/20 transition">
+                    <i class="fa fa-cog"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-6">
+        <!-- 主角信息区 -->
+        <section class="mb-8 bounce-in">
+            <div class="bg-white rounded-2xl shadow-lg p-5 flex flex-col md:flex-row items-center">
+                <div class="relative mb-4 md:mb-0">
+                    <!-- 主角形象 -->
+                    <div id="character" class="character-shadow w-32 h-32 md:w-40 md:h-40 bg-primary/10 rounded-full flex items-center justify-center overflow-hidden">
+                        <img id="character-img" src="assets/avatar_trendy_boy.svg" alt="潮玩男孩头像" class="w-full h-full object-cover">
+                    </div>
+                    <!-- 等级徽章 -->
+                    <div class="absolute -bottom-2 -right-2 bg-secondary text-white rounded-full w-12 h-12 flex items-center justify-center text-xl font-bold shadow-md">
+                        <span id="level">3</span>
+                    </div>
+                </div>
+                
+                <div class="text-center md:text-left md:ml-8 flex-1">
+                    <h2 class="text-[clamp(1.2rem,2vw,1.8rem)] font-bold text-gray-800">嗨，汪琪凯！</h2>
+                    <p class="text-gray-600 mb-2">今天也要加油学习哦！</p>
+                    
+                    <!-- 经验条 -->
+                    <div class="w-full bg-gray-200 rounded-full h-3 mb-1">
+                        <div id="exp-bar" class="bg-success h-3 rounded-full" style="width: 65%"></div>
+                    </div>
+                    <div class="flex justify-between text-sm text-gray-500">
+                        <span>经验值: 65/100</span>
+                        <span>距离下一级: 35</span>
+                    </div>
+                </div>
+                
+                <div class="mt-4 md:mt-0 md:ml-auto flex gap-2">
+                    <button id="today-checkin" class="bg-success hover:bg-success/90 text-white px-6 py-2 rounded-full font-bold shadow-md transition flex items-center">
+                        <i class="fa fa-check mr-2"></i>今日打卡
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 学习板块区 -->
+        <section class="mb-8">
+            <h2 class="text-[clamp(1.2rem,2vw,1.5rem)] font-bold text-gray-800 mb-4 flex items-center">
+                <i class="fa fa-th-large text-primary mr-2"></i>学习闯关
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- 24点游戏 -->
+                <div class="bg-game24 rounded-2xl shadow-md overflow-hidden card-hover bounce-in" style="animation-delay: 0.1s">
+                    <div class="h-36 bg-gradient-to-br from-yellow-300 to-yellow-100 flex items-center justify-center">
+                        <i class="fa fa-calculator text-6xl text-yellow-600"></i>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-xl mb-1">24点游戏</h3>
+                        <p class="text-gray-600 text-sm mb-3">锻炼计算能力</p>
+                        
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <span class="text-yellow-600 font-bold">Lv.2</span>
+                                <div class="ml-2 w-16 bg-gray-200 rounded-full h-2">
+                                    <div class="bg-yellow-500 h-2 rounded-full" style="width: 70%"></div>
+                                </div>
+                            </div>
+                            <button id="enter-24" class="bg-yellow-500 hover:bg-yellow-600 text-white p-2 rounded-full transition">
+                                <i class="fa fa-play"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="mt-3 flex justify-between items-center text-sm">
+                            <span class="text-gray-500">已闯: 5/10关</span>
+                            <span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full">
+                                <i class="fa fa-star"></i> 12
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 数学 -->
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden card-hover bounce-in" style="animation-delay: 0.2s">
+                    <div class="h-36 bg-gradient-to-br from-math to-pink-200 flex items-center justify-center">
+                        <i class="fa fa-superscript text-6xl text-math"></i>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-xl mb-1">数学</h3>
+                        <p class="text-gray-600 text-sm mb-3">三年级数学练习</p>
+                        
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <span class="text-math font-bold">Lv.3</span>
+                                <div class="ml-2 w-16 bg-gray-200 rounded-full h-2">
+                                    <div class="bg-math h-2 rounded-full" style="width: 50%"></div>
+                                </div>
+                            </div>
+                            <button id="enter-math" class="bg-math hover:bg-math/90 text-white p-2 rounded-full transition">
+                                <i class="fa fa-play"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="mt-3 flex justify-between items-center text-sm">
+                            <span class="text-gray-500">已闯: 3/8关</span>
+                            <span class="bg-pink-100 text-math px-2 py-1 rounded-full">
+                                <i class="fa fa-star"></i> 8
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 语文 -->
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden card-hover bounce-in" style="animation-delay: 0.3s">
+                    <div class="h-36 bg-gradient-to-br from-chinese to-teal-200 flex items-center justify-center">
+                        <i class="fa fa-font text-6xl text-chinese"></i>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-xl mb-1">语文</h3>
+                        <p class="text-gray-600 text-sm mb-3">汉字和词语练习</p>
+                        
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <span class="text-chinese font-bold">Lv.2</span>
+                                <div class="ml-2 w-16 bg-gray-200 rounded-full h-2">
+                                    <div class="bg-chinese h-2 rounded-full" style="width: 60%"></div>
+                                </div>
+                            </div>
+                            <button class="bg-chinese hover:bg-chinese/90 text-white p-2 rounded-full transition">
+                                <i class="fa fa-play"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="mt-3 flex justify-between items-center text-sm">
+                            <span class="text-gray-500">已闯: 4/10关</span>
+                            <span class="bg-teal-100 text-chinese px-2 py-1 rounded-full">
+                                <i class="fa fa-star"></i> 10
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 英语 -->
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden card-hover bounce-in" style="animation-delay: 0.4s">
+                    <div class="h-36 bg-gradient-to-br from-english to-green-200 flex items-center justify-center">
+                        <i class="fa fa-language text-6xl text-english"></i>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-bold text-xl mb-1">英语</h3>
+                        <p class="text-gray-600 text-sm mb-3">单词和句型练习</p>
+                        
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center">
+                                <span class="text-english font-bold">Lv.1</span>
+                                <div class="ml-2 w-16 bg-gray-200 rounded-full h-2">
+                                    <div class="bg-english h-2 rounded-full" style="width: 30%"></div>
+                                </div>
+                            </div>
+                            <button class="bg-english hover:bg-english/90 text-white p-2 rounded-full transition">
+                                <i class="fa fa-play"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="mt-3 flex justify-between items-center text-sm">
+                            <span class="text-gray-500">已闯: 2/12关</span>
+                            <span class="bg-green-100 text-english px-2 py-1 rounded-full">
+                                <i class="fa fa-star"></i> 5
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 打卡记录和成就 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- 打卡日历 -->
+            <div class="lg:col-span-2 bg-white rounded-2xl shadow-md p-5 bounce-in" style="animation-delay: 0.5s">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fa fa-calendar text-primary mr-2"></i>打卡日历
+                </h2>
+                
+                <div class="grid grid-cols-7 gap-1 text-center mb-2">
+                    <div class="text-gray-500 font-medium">日</div>
+                    <div class="text-gray-500 font-medium">一</div>
+                    <div class="text-gray-500 font-medium">二</div>
+                    <div class="text-gray-500 font-medium">三</div>
+                    <div class="text-gray-500 font-medium">四</div>
+                    <div class="text-gray-500 font-medium">五</div>
+                    <div class="text-gray-500 font-medium">六</div>
+                </div>
+                
+                <div id="calendar-grid" class="grid grid-cols-7 gap-1 text-center"></div>
+                
+                <div class="mt-4 text-sm text-gray-500">
+                    <p>当前连续打卡: <span class="text-primary font-bold">8天</span></p>
+                    <p>本月打卡: <span class="text-primary font-bold">20/31天</span></p>
+                </div>
+            </div>
+            
+            <!-- 成就徽章 -->
+            <div class="bg-white rounded-2xl shadow-md p-5 bounce-in" style="animation-delay: 0.6s">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fa fa-calendar-check-o text-secondary mr-2"></i>每日打卡
+                </h2>
+                
+                <div class="grid grid-cols-2 gap-4" id="daily-checkin-cards">
+                    <!-- 24点游戏 -->
+                    <div id="check-item-game24" class="flex items-center bg-yellow-50 rounded-xl p-3 shadow-sm">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center mr-3 bg-yellow-100 text-yellow-600">
+                            <i class="fa fa-calculator text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold">24点游戏</h3>
+                            <p class="text-sm text-gray-500" id="check-text-game24">未完成</p>
+                        </div>
+                        <a href="24.html" class="text-yellow-600 hover:text-yellow-700"><i class="fa fa-play"></i></a>
+                    </div>
+
+                    <!-- 数学 -->
+                    <div id="check-item-math" class="flex items-center bg-pink-50 rounded-xl p-3 shadow-sm">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center mr-3 bg-pink-100 text-math">
+                            <i class="fa fa-superscript text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold">数学</h3>
+                            <p class="text-sm text-gray-500" id="check-text-math">未完成</p>
+                        </div>
+                        <a href="math.html?daily=1" class="text-math hover:text-math/90"><i class="fa fa-play"></i></a>
+                    </div>
+
+                    <!-- 语文 -->
+                    <div id="check-item-chinese" class="flex items-center bg-teal-50 rounded-xl p-3 shadow-sm">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center mr-3 bg-teal-100 text-chinese">
+                            <i class="fa fa-font text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold">语文</h3>
+                            <p class="text-sm text-gray-500" id="check-text-chinese">未完成</p>
+                        </div>
+                        <a href="#" class="text-chinese hover:text-chinese/90" onclick="alert('语文模块尚未开放');return false;"><i class="fa fa-play"></i></a>
+                    </div>
+
+                    <!-- 英语 -->
+                    <div id="check-item-english" class="flex items-center bg-green-50 rounded-xl p-3 shadow-sm">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center mr-3 bg-green-100 text-english">
+                            <i class="fa fa-language text-xl"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-bold">英语</h3>
+                            <p class="text-sm text-gray-500" id="check-text-english">未完成</p>
+                        </div>
+                        <a href="english.html" class="text-english hover:text-english/90"><i class="fa fa-play"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+
+    </main>
+
+    <footer class="bg-gray-800 text-white py-6">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <h3 class="font-bold text-lg">汪琪凯的打卡日志</h3>
+                    <p class="text-gray-400 text-sm">让学习变得更有趣</p>
+                </div>
+                
+                <div class="flex gap-6">
+                    <a href="#" class="hover:text-secondary transition"><i class="fa fa-home"></i> 首页</a>
+                    <a href="#" class="hover:text-secondary transition"><i class="fa fa-bar-chart"></i> 学习统计</a>
+                    <a href="#" class="hover:text-secondary transition"><i class="fa fa-cog"></i> 设置</a>
+                </div>
+            </div>
+            
+            <div class="mt-6 text-center text-gray-400 text-sm">
+                © 2023 汪琪凯的打卡日志 - 让学习更有趣
+            </div>
+        </div>
+    </footer>
+
+    <!-- 升级弹窗 (默认隐藏) -->
+    <div id="level-up-modal" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 text-center">
+            <div class="w-20 h-20 bg-secondary/20 rounded-full mx-auto flex items-center justify-center mb-4">
+                <i class="fa fa-trophy text-4xl text-secondary"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">恭喜升级！</h2>
+            <p class="text-gray-600 mb-6">汪琪凯升级到了 <span class="text-secondary font-bold text-xl">Lv.4</span></p>
+            <button id="close-modal" class="bg-primary hover:bg-primary/90 text-white px-6 py-3 rounded-full font-bold transition">
+                继续学习
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 今日打卡：进入数学练习的日任务（50算术 + 15应用）
+        document.getElementById('today-checkin').addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.location.href = 'math.html?daily=1';
+        });
+        
+        // 关闭升级弹窗
+        document.getElementById('close-modal').addEventListener('click', function() {
+            document.getElementById('level-up-modal').classList.add('hidden');
+        });
+        
+        // 为每个学习板块添加点击事件（排除 24点 与 数学 专用按钮）
+        document.querySelectorAll('.card-hover button').forEach(button => {
+            if (button.id === 'enter-24' || button.id === 'enter-math') return;
+            button.addEventListener('click', function() {
+                const subject = this.closest('.card-hover').querySelector('h3').textContent;
+                alert(`即将进入${subject}学习板块，准备好闯关了吗？`);
+            });
+        });
+
+        // 进入 24点 游戏页面
+        const enter24 = document.getElementById('enter-24');
+        if (enter24) {
+            enter24.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                window.location.href = '24.html';
+            });
+        }
+
+        // 进入 数学 练习页面
+        const enterMath = document.getElementById('enter-math');
+        if (enterMath) {
+            enterMath.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                window.location.href = 'math.html';
+            });
+        }
+    </script>
+    <script>
+    (function(){
+      function todayStr(){
+        const d=new Date();
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      }
+      function isToday(s){ return !!s && s===todayStr(); }
+      function readRecord(){
+        try{ const raw = localStorage.getItem('checkin_record'); return raw?JSON.parse(raw):{}; }catch(e){ return {}; }
+      }
+      function writeRecord(rec){
+        try{ localStorage.setItem('checkin_record', JSON.stringify(rec)); }catch(e){}
+      }
+      const subjects=[
+        {id:'game24', key:'tf24_checkin_done', textId:'check-text-game24', itemId:'check-item-game24'},
+        {id:'math', key:'math_daily_done', textId:'check-text-math', itemId:'check-item-math'},
+        {id:'chinese', key:'cn_daily_done', textId:'check-text-chinese', itemId:'check-item-chinese'},
+        {id:'english', key:'en_daily_done', textId:'check-text-english', itemId:'check-item-english'},
+      ];
+
+      function renderCheckinStatus(){
+        const today = todayStr();
+        let count = 0;
+        subjects.forEach(s=>{
+          let done=false; try{ done=isToday(localStorage.getItem(s.key)); }catch(e){}
+          const t=document.getElementById(s.textId); if(t) t.textContent = done? '已完成':'未完成';
+          const item=document.getElementById(s.itemId);
+          if(item){ if(done){ item.classList.remove('grayscale','opacity-50'); item.classList.add('shine'); } else { item.classList.add('grayscale','opacity-50'); item.classList.remove('shine'); } }
+          if(done) count++;
+        });
+        const rec=readRecord(); rec[today]=rec[today]||{}; rec[today].stars=count; writeRecord(rec);
+      }
+
+      function renderCalendar(){
+        const cont=document.getElementById('calendar-grid'); if(!cont) return;
+        const rec=readRecord(); const now=new Date(); const y=now.getFullYear(); const m=now.getMonth();
+        const first=new Date(y,m,1); const start=first.getDay(); const days=new Date(y,m+1,0).getDate();
+        cont.innerHTML='';
+        for(let i=0;i<start;i++){ const pad=document.createElement('div'); pad.className='h-14 flex items-center justify-center text-gray-300'; cont.appendChild(pad); }
+        for(let d=1; d<=days; d++){
+          const dateStr=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+          const stars=(rec[dateStr] && rec[dateStr].stars) ? rec[dateStr].stars : 0;
+          const cell=document.createElement('div'); cell.className='h-14 flex flex-col items-center justify-center rounded-xl bg-white shadow-sm';
+          const label=document.createElement('div'); label.className='text-sm font-semibold'; label.textContent=d;
+          const starRow=document.createElement('div'); starRow.className='mt-1 text-yellow-500';
+          for(let s=0; s<stars; s++){ const i=document.createElement('i'); i.className='fa fa-star mr-0.5'; starRow.appendChild(i); }
+          cell.appendChild(label); cell.appendChild(starRow);
+          if(dateStr===todayStr()){ cell.className += ' border-2 border-primary shine'; }
+          cont.appendChild(cell);
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', function(){
+        renderCheckinStatus();
+        renderCalendar();
+      });
+    })();
+    </script>
+</body>
+</html>
